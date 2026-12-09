@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player One – Game Tracker</title>
+<meta name="claude:search" content="A dark, animated personal game tracker with tabs for Radar (upcoming), Queue (backlog), Completed and On Hold. Radar and Queue show an auto-rotating hero banner with a looping row of square cards; Completed has a looping 3D Platinumed Games carousel plus square cover cards with PlayStation, Steam, Xbox and PC badges.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0a0e16;--tx:#eef2fa;--mu:#8b97ad;--ac:#7c4dff;--ln:rgba(255,255,255,.08);--ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(20px,5vw,64px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;justify-content:center;padding:18px 12px}
+.tabs{position:relative;display:flex;gap:2px;padding:5px;border-radius:99px;background:rgba(15,20,32,.6);backdrop-filter:blur(14px);border:1px solid var(--ln);overflow-x:auto;max-width:100%}
+.tabs button{position:relative;z-index:1;background:none;border:0;color:var(--mu);font:600 13px "Segoe UI",system-ui,sans-serif;padding:9px 20px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:color .4s}
+.tabs button.on{color:#fff}
+.ind{position:absolute;top:5px;bottom:5px;border-radius:99px;background:var(--ac);transition:left .5s var(--ease),width .5s var(--ease)}
+.view{display:none}.view.on{display:block;animation:in .7s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
+.bg.on{opacity:1;transform:scale(1)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,22,.92) 5%,rgba(10,14,22,.2) 70%),linear-gradient(0deg,var(--bg) 2%,transparent 45%)}
+.hc{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 170px + 36px);max-width:620px}
+.hc>*{animation:up .8s var(--ease) both}.hc>*:nth-child(2){animation-delay:.1s}
+.hc h1{font-size:clamp(34px,6vw,64px);line-height:1;text-transform:uppercase;letter-spacing:-.5px}
+.meta{margin-top:16px;color:var(--mu);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{background:rgba(124,77,255,.2);color:#c5b3ff;border:1px solid rgba(124,77,255,.5);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.wrap{padding:0 clamp(20px,5vw,64px) 60px}
+.sh{font-size:20px;font-weight:700;margin:6px 0 16px}
+.shelf{display:flex;gap:16px;overflow-x:auto;padding:12px var(--pad);scrollbar-width:none;position:absolute;left:0;right:0;bottom:calc(var(--pad) - 12px);z-index:3}
+.shelf::-webkit-scrollbar{display:none}
+.poster{flex:0 0 170px;aspect-ratio:1;border-radius:20px;position:relative;cursor:pointer;overflow:hidden;border:2px solid transparent;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s;animation:up .7s var(--ease) both}
+.poster:hover,.poster.on{transform:translateY(-8px) scale(1.05);border-color:var(--ac);box-shadow:0 18px 40px rgba(124,77,255,.35)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.yr{position:absolute;z-index:3;left:12px;bottom:12px;padding:5px 11px;border-radius:99px;background:rgba(10,14,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);font:700 11px "Segoe UI",system-ui,sans-serif;color:#fff;letter-spacing:.3px;line-height:1}
+.hrs{position:absolute;z-index:3;top:12px;right:12px;width:42px;height:42px;border-radius:50%;background:rgba(10,14,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1}
+.hrs b{font-size:14px;font-weight:700}.hrs i{font-style:normal;font-size:9px;color:var(--mu);margin-top:2px;font-weight:600}
+.top{height:110px}
+.cf{position:relative;height:380px;perspective:1300px;margin:100px 0 30px;touch-action:pan-y;user-select:none}
+.cfi{position:absolute;left:50%;top:0;width:min(660px,76vw);height:360px;border-radius:24px;background-size:cover;background-position:center;overflow:hidden;cursor:pointer;transition:transform .9s var(--ease),opacity .9s var(--ease),filter .9s,box-shadow .8s;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.cfi .yr{left:18px;bottom:18px}
+.plat{position:absolute;z-index:3;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.plat svg{width:19px;height:19px;fill:#fff}
+.plat.steam{background:#1b2838}.plat.xbox{background:#107c10}.plat.ps{background:#0070d1}.plat.pc{background:#3a4256}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+.sq{aspect-ratio:1;border-radius:20px;background-size:cover;background-position:center;position:relative;overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s;animation:up .7s var(--ease) both}
+.sq:hover{transform:translateY(-8px) scale(1.03);box-shadow:0 20px 44px rgba(0,0,0,.55)}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--mu);font:600 13px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;transition:all .4s var(--ease)}
+.chip svg{width:15px;height:15px;fill:currentColor}
+.chip:hover{color:var(--tx);transform:translateY(-2px)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 8px 22px rgba(124,77,255,.4)}
+.right{display:flex;align-items:center;gap:14px}
+.cnt{color:var(--mu);font-size:13px}
+.sel{background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--tx);font:600 13px "Segoe UI",system-ui,sans-serif;padding:9px 14px;border-radius:12px;cursor:pointer;outline:none;transition:border-color .3s}
+.sel:hover,.sel:focus{border-color:var(--ac)}
+.empty{display:none;color:var(--mu);text-align:center;padding:60px 0}
+</style>
+</head>
+<body>
+<nav><div class="tabs" id="tabs"><span class="ind" id="ind"></span></div></nav>
+<main>
+<section class="view" id="radar"></section>
+<section class="view" id="queue"></section>
+<section class="view" id="cleared"></section>
+<section class="view" id="hold"></section>
+</main>
+<script>
+/* ===== DATA. Format: Title|platform|1 (1 = platinum). platform: s=Steam, x=Xbox, pc=PC, blank=PlayStation ===== */
+var IMG={"Stranger Than Heaven": "imgs/sthsquare.png", "Until Dawn 2": "imgs/untildawn2s.png", "Metro 2039": "imgs/m2039s.png", "Tomb Raider: Legacy of Atlantis": "imgs/trs.png", "Fable": "imgs/fs.png", "Exodus": "imgs/exoduss.png", "Phantom Blade Zero": "imgs/pbzs.png", "Pragmata": "imgs/prags.png", "Onimusha: Way of the Sword": "imgs/onims.png", "Control Resonant": "imgs/controlresonants.png", "The Last of Us Part 1": "imgs/tlou1s.png", "The Last of Us Part 2": "imgs/tlou2.png", "Far Cry 3": "imgs/farcry3.png", "Far Cry 4": "imgs/farcry4.png", "Far Cry 5": "imgs/farcry5.png", "Far Cry 6": "imgs/farcry6.png", "Marvel's Spider-Man": "imgs/spiderman.png", "Marvel's Spider-Man: Miles Morales": "imgs/spidermanmiles.png", "Marvel's Spider-Man 2": "imgs/spiderman2.png", "Ghost of Tsushima": "imgs/ghostoftsushima.png", "Need for Speed Unbound": "imgs/nfsunbound.png", "The Quarry": "imgs/thequarry.png", "God of War": "imgs/godofwar.png", "Uncharted: Legacy of Thieves Collection": "imgs/uncharted.png", "Red Dead Redemption 2": "imgs/rdr2s.png", "GTA Vice City": "imgs/gtavicecity.png", "GTA San Andreas": "imgs/gtasa.jpg", "GTA III": "imgs/gtaiii.png", "GTA IV": "imgs/gtaiv.png", "GTA V": "imgs/GTAV.png", "Suicide Squad: Kill the Justice League": "imgs/suicidesquad.png", "The Witcher 3": "imgs/witcher.png", "Watch Dogs": "imgs/watchdogs.png", "Watch Dogs 2": "imgs/watchdogs2.png", "Watch Dogs Legion": "imgs/watchdogslegion.png", "Assassin's Creed Origins": "imgs/acor.png", "Assassin's Creed Odyssey": "imgs/acod.png", "Assassin's Creed Valhalla": "imgs/acv.png", "Assassin's Creed Shadows": "imgs/acs.png", "Death Stranding 2": "imgs/ds2s.png", "Death Stranding": "imgs/dss.png", "Mafia: The Old Country": "imgs/mafiatoc.png", "Mafia: Definitive Edition": "imgs/mafia.png", "Mafia II": "imgs/mafia2.png", "Ghost of Yōtei": "imgs/goys.png", "Alan Wake II": "imgs/aw2s.png", "Clair Obscur: Expedition 33": "imgs/ce33s.png", "Control": "imgs/control.png", "007 First Light": "imgs/007s.png", "Cyberpunk 2077": "imgs/cp77s.png", "A Plague Tale: Innocence": "imgs/pti.png", "A Plague Tale: Requiem": "imgs/ptr.png", "The Blood of Dawnwalker": "imgs/bloodofdawnwalker.png", "Horizon Zero Dawn": "imgs/horizonzd.png", "Horizon Forbidden West": "imgs/horizonfw.png", "Marvel's Wolverine": "imgs/ws.png", "Tomb Raider (2013)": "imgs/tr2013.png", "South of Midnight": "imgs/southofmidnight.png", "Rise of the Tomb Raider": "imgs/riseoftombraider.png", "Hellblade: Senua's Sacrifice": "imgs/hellblade1.png", "Frostpunk": "imgs/frostpunk.png", "Deathloop": "imgs/deathloop.png", "Atomic Heart": "imgs/atomicheart.png", "Atomfall": "imgs/atomfall.png", "Indiana Jones and the Great Circle": "imgs/indianajones.png", "Kingdom Come: Deliverance II": "imgs/kcd2.png", "Hogwarts Legacy": "imgs/hls.png", "Senua's Saga: Hellblade II": "imgs/hellblade2.png", "Days Gone": "imgs/days%20gone.png", "Black Myth: Wukong": "imgs/bws.png", "Hades": "imgs/hades.png", "The Walking Dead (Telltale)": "imgs/twd.png", "Batman: Arkham Trilogy": "imgs/batman.png", "Detroit: Become Human": "imgs/detroit.png", "The Thaumaturge": "imgs/thaumaturge.png", "Sifu": "imgs/sifu.png", "Dispatch": "imgs/dispatch.png", "Dune: Awakening": "imgs/dune.png", "Hades II": "imgs/hades2.png", "Avowed": "imgs/awoved.png", "The Casting of Frank Stone": "imgs/frankstone.png", "The Alters": "imgs/alters.png", "Doom: The Dark Ages": "imgs/doom.png", "The Elder Scrolls IV: Oblivion Remastered": "imgs/tesiv.png", "Frostpunk 2": "imgs/frostpunk2.png", "No Man's Sky": "imgs/onmanssky.png", "S.T.A.L.K.E.R. 2": "imgs/stalker2.png", "Starfield": "imgs/starfield.png", "Flintlock: The Siege of Dawn": "imgs/flintlock.png", "Diablo IV": "imgs/diablo.png", "Redfall": "imgs/redfall.jpeg", "Road 96": "imgs/road%2096.png", "Marvel's Guardians of the Galaxy": "imgs/guadriansofgalaxy.png", "Elden Ring": "imgs/eldenring.png", "Halo Infinite": "imgs/halo%20infinite.jpeg", "Raji: An Ancient Epic": "imgs/raji.avif", "Dying Light": "imgs/dyinglight.png", "Dying Light 2": "imgs/dyinglight2.png", "Mafia III": "imgs/mafia3.png", "Ghostrunner": "imgs/ghostrunner.avif", "Kena: Bridge of Spirits": "imgs/kena.jpeg", "Stray": "imgs/stray.png", "The Callisto Protocol": "imgs/callistoprotocol.png", "Saints Row": "imgs/saintsrow.png", "The Dark Pictures: Man of Medan": "imgs/manofmedan.png", "Alan Wake": "imgs/alanwake.png", "Returnal": "imgs/returnal.png", "Saros": "imgs/saros.png", "Avatar: Frontiers of Pandora": "imgs/avatar.png", "Monster Hunter Wilds": "imgs/monsterhunter.png", "Crimson Desert": "imgs/crimsondesert.png", "Kingdom Come: Deliverance": "imgs/kcd1.png", "Resident Evil 2": "imgs/re2.png", "God of War Ragnarök": "imgs/godofwarragnarok.png", "Baldur's Gate 3": "imgs/baldursgate.png", "Star Wars Outlaws": "imgs/starwarsoutlaws.png", "Star Wars Jedi: Survivor": "imgs/starwarsjedisurvivor.png", "Until Dawn": "imgs/untildawn.png", "Resonance: A Plague Tale Legacy": "imgs/resonancept.png", "Warhammer 40,000: Space Marine 2": "imgs/spacemarine.png", "Shadow of the Tomb Raider": "imgs/shadowoftombraider.png", "Star Wars Jedi: Fallen Order": "imgs/starwarsjedifallenorder.png", "Ghostrunner 2": "imgs/ghostrunner2.jpeg", "Assassin's Creed Mirage": "imgs/acm.png"};
+var IMGW={"Stranger Than Heaven": "imgs/sthrectangle.png", "Until Dawn 2": "imgs/untildawn2r.png", "Metro 2039": "imgs/m2039h.png", "Tomb Raider: Legacy of Atlantis": "imgs/trh.png", "Fable": "imgs/fh.png", "Exodus": "imgs/exodush.jpg", "Phantom Blade Zero": "imgs/pbzh.jpg", "Pragmata": "imgs/pragh.jpg", "Onimusha: Way of the Sword": "imgs/onimh.jpg", "Control Resonant": "imgs/controlresonanth.jpg", "The Last of Us Part 1": "imgs/tlou1h.png", "Red Dead Redemption 2": "imgs/rdr2h.png", "Death Stranding 2": "imgs/ds2h.jpg", "Death Stranding": "imgs/dsh.jpg", "Ghost of Yōtei": "imgs/goyh.png", "Alan Wake II": "imgs/aw2h.jpg", "Clair Obscur: Expedition 33": "imgs/ce33h.jpg", "007 First Light": "imgs/007h.png", "Cyberpunk 2077": "imgs/cp77h.jpg", "Marvel's Wolverine": "imgs/wh.jpg", "Hogwarts Legacy": "imgs/hlh.jpg", "Black Myth: Wukong": "imgs/bwh.jpg"};
+var RAW={
+radar:`Stranger Than Heaven|Jan 15|January
+Until Dawn 2|Jan 28|January
+Metro 2039|Feb 4|February
+Tomb Raider: Legacy of Atlantis|Feb 12|February
+Fable|Feb 23|February
+Exodus|Apr 7|April`,
+queue:`Phantom Blade Zero
+Pragmata
+Onimusha: Way of the Sword
+Control Resonant`,
+cleared:`The Last of Us Part 1||1|2022-09|15
+The Last of Us Part 2|||2020-06|24
+Far Cry 3|pc||2012-11|15
+Far Cry 4|pc||2014-11|17
+Far Cry 5|x||2018-03|17
+Far Cry 6|x||2021-10|22
+Marvel's Spider-Man|||2018-09|17
+Marvel's Spider-Man: Miles Morales|||2020-11|8
+Marvel's Spider-Man 2|||2023-10|18
+Ghost of Tsushima|||2020-07|25
+Need for Speed Unbound|||2022-12|12
+The Quarry|||2022-06|10
+God of War|||2018-04|20
+Uncharted: Legacy of Thieves Collection|||2022-01|23
+Red Dead Redemption 2|s|1|2018-10|50
+GTA Vice City|pc||2002-10|14
+GTA San Andreas|pc||2004-10|30
+GTA III|pc||2001-10|13
+GTA IV|pc||2008-04|28
+GTA V|pc||2013-09|32
+Suicide Squad: Kill the Justice League|s||2024-02|14
+The Witcher 3|s||2015-05|52
+Watch Dogs|pc||2014-05|22
+Watch Dogs 2|pc||2016-11|23
+Watch Dogs Legion|x||2020-10|24
+Assassin's Creed Origins|x||2017-10|31
+Assassin's Creed Odyssey|pc||2018-10|45
+Assassin's Creed Valhalla|x||2020-11|60
+Assassin's Creed Shadows|x||2025-03|40
+Death Stranding 2||1|2025-06|35
+Death Stranding|s|1|2019-11|40
+Mafia: The Old Country|||2025-08|11
+Mafia: Definitive Edition|x||2020-09|11
+Mafia II|pc||2010-08|11
+Ghost of Yōtei||1|2025-10|28
+Alan Wake II||1|2023-10|18
+Clair Obscur: Expedition 33||1|2025-04|33
+Control|||2019-08|13
+007 First Light||1|2026-05|20
+Cyberpunk 2077|s|1|2020-12|26
+A Plague Tale: Innocence|pc||2019-05|10
+A Plague Tale: Requiem|x||2022-10|14
+The Blood of Dawnwalker|||2026-09|25
+Horizon Zero Dawn|s||2017-02|22
+Horizon Forbidden West|||2022-02|28
+Marvel's Wolverine||1|2026-09|15
+Tomb Raider (2013)|pc||2013-03|12
+South of Midnight|x||2025-04|13
+Rise of the Tomb Raider|x||2015-11|14
+Hellblade: Senua's Sacrifice|x||2017-08|8
+Frostpunk|pc||2018-04|13
+Deathloop|x||2021-09|14
+Atomic Heart|x||2023-02|18
+Atomfall|x||2025-03|15
+Indiana Jones and the Great Circle|x||2024-12|17
+Kingdom Come: Deliverance II|x||2025-02|50
+Hogwarts Legacy|s|1|2023-02|38
+Senua's Saga: Hellblade II|||2024-05|7
+Days Gone|s||2019-04|30
+Black Myth: Wukong|s|1|2024-08|28
+Hades|s||2020-09|22
+The Walking Dead (Telltale)|pc||2012-04|11
+Shadow of the Tomb Raider|||2018-09|15
+Star Wars Jedi: Fallen Order|||2019-11|19`,
+hold:`Batman: Arkham Trilogy|||2009-08|36
+Detroit: Become Human|||2018-05|12
+The Thaumaturge|||2024-03|20
+Sifu|||2022-02|8
+Dispatch|||2025-10|10
+Dune: Awakening|||2025-06|0
+Hades II|||2025-09|25
+Avowed|||2025-02|30
+The Casting of Frank Stone|||2024-09|7
+The Alters|||2025-06|18
+Doom: The Dark Ages|||2025-05|15
+The Elder Scrolls IV: Oblivion Remastered|||2025-04|25
+Frostpunk 2|||2024-09|20
+No Man's Sky|||2016-08|30
+S.T.A.L.K.E.R. 2|||2024-11|38
+Starfield|||2023-09|28
+Flintlock: The Siege of Dawn|||2024-07|15
+Diablo IV|||2023-06|25
+Redfall|||2023-05|12
+Road 96|||2021-08|7
+Marvel's Guardians of the Galaxy|||2021-10|14
+Elden Ring|||2022-02|55
+Halo Infinite|||2021-12|12
+Raji: An Ancient Epic|||2020-08|6
+Dying Light|||2015-01|20
+Dying Light 2|||2022-02|22
+Mafia III|||2016-10|22
+Ghostrunner|||2020-10|8
+Kena: Bridge of Spirits|||2021-09|13
+Stray|||2022-07|5
+The Callisto Protocol|||2022-12|11
+Saints Row|||2022-08|17
+The Dark Pictures: Man of Medan|||2019-08|5
+Alan Wake|||2010-05|9
+Returnal|||2021-04|18
+Saros|||2026-04|15
+Suicide Squad: Kill the Justice League|||2024-02|14
+Avatar: Frontiers of Pandora|||2023-12|22
+Monster Hunter Wilds|||2025-02|30
+Crimson Desert|||2026-03|45
+Kingdom Come: Deliverance|||2018-02|35
+Resident Evil 2|||2019-01|9
+God of War Ragnarök|||2022-11|25
+Baldur's Gate 3|||2023-08|75
+Star Wars Outlaws|||2024-08|20
+Star Wars Jedi: Survivor|||2023-04|22
+Until Dawn|||2015-08|9
+Resonance: A Plague Tale Legacy|||2026-08|17
+Warhammer 40,000: Space Marine 2|||2024-09|12
+Ghostrunner 2|||2023-10|10
+Assassin's Creed Mirage|||2023-10|17`};
+function L(k){return RAW[k].split("\n").map(function(l){var a=l.split("|");return {t:a[0],a:a[1]||"",b:a[2]||"",d:a[3]||"",h:+a[4]||0}})}
+var D={radar:L("radar").map(function(g){return {t:g.t,tag:g.a,m:g.b}}),queue:L("queue").map(function(g){return {t:g.t,tag:"Backlog",m:"In the pile"}}),
+all:L("cleared").map(function(g){return {t:g.t,p:({s:"steam",x:"xbox"})[g.a]||g.a||"ps",pt:g.b==="1",d:g.d,h:g.h}}),hold:L("hold").map(function(g){return {t:g.t,d:g.d,h:g.h}})};
+var TABS=[["radar","Radar"],["queue","Queue"],["cleared","Completed"],["hold","On Hold"]];
+var P={steam:'M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z',xbox:'M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.605 3.579-9.951 6.08-12.91-2.82-2.813-4.216-3.245-4.806-3.245-.131 0-.223.021-.281.046v-.002zM12 3.551S9.055 1.828 6.755 1.746c-.903-.033-1.454.295-1.521.339C7.379.646 9.659 0 11.984 0H12c2.334 0 4.605.646 6.766 2.085-.068-.046-.615-.372-1.52-.339C14.946 1.828 12 3.545 12 3.545v.006z',ps:'M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z',pc:'M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z'};
+function plat(p){return p?'<div class="plat '+p+'"><svg viewBox="0 0 24 24"><path d="'+P[p]+'"/></svg></div>':""}
+function grad(g,i){var h=(i*67+g.t.length*29)%360;return "linear-gradient(145deg,hsl("+h+",45%,26%),hsl("+((h+50)%360)+",50%,12%))"}
+function sty(g,i,w){var u=(w&&IMGW[g.t])||IMG[g.t];return "background-image:"+(u&&u!=="#"?"url('"+u+"'),":"")+grad(g,i)+";background-size:cover;background-position:center"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function hero(id,title,items){
+ var el=document.getElementById(id),cur=-1,Lr=0,hold=false;
+ el.innerHTML='<div class="hero"><div class="bg"></div><div class="bg"></div><div class="hc"></div><div class="shelf"></div></div>';
+ var bgs=el.querySelectorAll(".bg"),hc=el.querySelector(".hc"),sh=el.querySelector(".shelf");
+ sh.innerHTML=items.map(function(g,i){var u=IMG[g.t];return '<div class="poster" data-i="'+i+'" style="background:'+grad(g,i)+';animation-delay:'+(i*70)+'ms">'+(u?'<img src="'+esc(u)+'" alt="'+esc(g.t)+'" onerror="this.remove()">':'')+'</div>'}).join("");
+ var ps=sh.children;
+ function show(i){
+  if(i===cur)return;cur=i;var g=items[i];Lr=1-Lr;
+  bgs[Lr].style.cssText=sty(g,i,1);bgs[Lr].classList.add("on");bgs[1-Lr].classList.remove("on");
+  hc.innerHTML='<h1>'+esc(g.t)+'</h1><div class="meta"><span>'+esc(g.m)+'</span><span class="badge">'+esc(g.tag)+'</span></div>';
+  for(var k=0;k<ps.length;k++)ps[k].classList.toggle("on",k===i);
+  sh.scrollTo({left:ps[i].offsetLeft-sh.offsetWidth/2+ps[i].offsetWidth/2,behavior:"smooth"});
+ }
+ sh.addEventListener("mouseover",function(e){var p=e.target.closest(".poster");if(p){hold=true;show(+p.dataset.i)}});
+ sh.addEventListener("mouseleave",function(){hold=false});
+ sh.addEventListener("click",function(e){var p=e.target.closest(".poster");if(p)show(+p.dataset.i)});
+ setInterval(function(){if(el.classList.contains("on")&&!hold)show((cur+1)%items.length)},4500);
+ el._show=function(){cur=-1;show(0)};
+}
+
+var PL=[["ps","PlayStation"],["steam","Steam"],["xbox","Xbox"],["pc","PC"]];
+var SORTS=[["d-","Release date: newest first"],["d+","Release date: oldest first"],["h+","Time to finish: shortest first"],["h-","Time to finish: longest first"],["a","Title: A to Z"]];
+function squ(g,i,pl){var y=g.d?'<div class="yr">'+g.d.slice(0,4)+'</div>':"",h=(!pl&&g.h)?'<div class="hrs"><b>'+g.h+'</b><i>hrs</i></div>':"";return '<div class="sq" title="'+esc(g.t)+'" style="'+esc(sty(g,i))+';animation-delay:'+Math.min(i*40,1200)+'ms">'+(pl?plat(g.p):"")+h+y+'</div>'}
+function cmp(s){return function(a,b){var r=0;
+ if(s==="d-")r=(b.d||"").localeCompare(a.d||"");else if(s==="d+")r=(a.d||"").localeCompare(b.d||"");
+ else if(s==="h+"||s==="h-"){if(!a.h&&!b.h)r=0;else if(!a.h)return 1;else if(!b.h)return -1;else r=s==="h+"?a.h-b.h:b.h-a.h}
+ return r||a.t.localeCompare(b.t)}}
+function browse(box,items,filters){
+ var st={pl:{},pt:false,sort:"d-"};
+ var chips=filters?'<div class="chips">'+PL.map(function(p){return '<button class="chip" data-k="'+p[0]+'"><svg viewBox="0 0 24 24"><path d="'+P[p[0]]+'"/></svg>'+p[1]+'</button>'}).join("")+'<button class="chip" data-k="pt">★ Platinum</button></div>':'<div></div>';
+ box.innerHTML='<div class="bar">'+chips+'<div class="right"><span class="cnt"></span><select class="sel">'+SORTS.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join("")+'</select></div></div><div class="grid"></div><div class="empty">No games match these filters.</div>';
+ var grid=box.querySelector(".grid"),cnt=box.querySelector(".cnt"),emp=box.querySelector(".empty");
+ grid.innerHTML=items.map(function(g,i){return squ(g,i,filters)}).join("");
+ var cards=[].slice.call(grid.children);
+ function ok(g){var any=Object.keys(st.pl).length;return (!any||st.pl[g.p])&&(!st.pt||g.pt)}
+ function apply(anim){
+  var before=new Map();
+  if(anim)cards.forEach(function(c){if(c.style.display!=="none")before.set(c,c.getBoundingClientRect())});
+  var idx=items.map(function(g,i){return i}).sort(function(a,b){return cmp(st.sort)(items[a],items[b])});
+  var n=0;
+  idx.forEach(function(i){grid.appendChild(cards[i]);var s=ok(items[i]);cards[i].style.display=s?"":"none";cards[i].style.animationDelay="0ms";if(s)n++});
+  cnt.textContent=n+" game"+(n===1?"":"s");emp.style.display=n?"none":"block";
+  if(!anim)return;
+  cards.forEach(function(c){var o=before.get(c);if(!o||c.style.display==="none")return;var r=c.getBoundingClientRect(),dx=o.left-r.left,dy=o.top-r.top;
+   if(!dx&&!dy)return;c.style.animation="none";c.style.transition="none";c.style.transform="translate("+dx+"px,"+dy+"px)";c.getBoundingClientRect();
+   c.style.transition="transform .8s cubic-bezier(.2,.8,.2,1)";c.style.transform="";
+   setTimeout(function(){c.style.transition="";c.style.animation=""},850)});
+ }
+ box.querySelector("select").onchange=function(e){st.sort=e.target.value;apply(true)};
+ box.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){var k=b.dataset.k;
+  if(k==="pt")st.pt=!st.pt;else if(st.pl[k])delete st.pl[k];else st.pl[k]=1;b.classList.toggle("on");apply(true)}});
+ apply(false);setTimeout(function(){cards.forEach(function(c){c.style.animationDelay=""})},2500);
+}
+
+function cleared(){
+ var el=document.getElementById("cleared"),H=D.all.filter(function(g){return g.pt}).sort(cmp("d-")),n=H.length,a=0,hold=false;
+ el.innerHTML='<div class="top"></div><div class="wrap"><div class="sh">Platinumed Games</div><div class="cf" id="cf"></div><div class="sh">All Completed Games</div><div class="box"></div></div>';
+ var cf=el.querySelector("#cf");
+ cf.innerHTML=H.map(function(g,i){return '<div class="cfi" title="'+esc(g.t)+'" style="'+esc(sty(g,i,1))+'">'+plat(g.p)+'<div class="yr">'+g.d.slice(0,4)+'</div></div>'}).join("");
+ var it=cf.children;
+ function lay(){
+  var w=it[0].offsetWidth;
+  for(var i=0;i<n;i++){
+   var d=((i-a)%n+n)%n;if(d>n/2)d-=n;var ad=Math.abs(d),e=it[i];
+   e.style.transform="translateX(calc(-50% + "+(d*w*.46)+"px)) translateZ("+(-ad*110)+"px) rotateY("+(-d*16)+"deg) scale("+(1-ad*.04)+")";
+   e.style.opacity=ad>3?0:1-ad*.18;e.style.zIndex=10-ad;e.style.pointerEvents=ad>3?"none":"auto";
+   e.style.filter=ad?"brightness("+(1-ad*.18)+")":"none";e.classList.toggle("c",!d);
+  }
+ }
+ function go(k){a=((k%n)+n)%n;lay()}
+ cf.addEventListener("click",function(e){var c=e.target.closest(".cfi");if(c)go([].indexOf.call(it,c))});
+ cf.addEventListener("mouseenter",function(){hold=true});cf.addEventListener("mouseleave",function(){hold=false});
+ var sx=null;
+ cf.addEventListener("pointerdown",function(e){sx=e.clientX;hold=true});
+ window.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(a+(dx<0?1:-1))});
+ document.addEventListener("keydown",function(e){if(!el.classList.contains("on"))return;if(e.key==="ArrowRight")go(a+1);if(e.key==="ArrowLeft")go(a-1)});
+ setInterval(function(){if(el.classList.contains("on")&&!hold)go(a+1)},3200);
+ browse(el.querySelector(".box"),D.all,true);
+ window.addEventListener("resize",lay);el._show=lay;lay();
+}
+function holdv(){var el=document.getElementById("hold");el.innerHTML='<div class="top"></div><div class="wrap"><div class="sh">On Hold</div><div class="box"></div></div>';browse(el.querySelector(".box"),D.hold,false)}
+
+var tabs=document.getElementById("tabs"),ind=document.getElementById("ind");
+TABS.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){location.hash=t[0]};tabs.appendChild(b)});
+function route(){
+ var k=location.hash.slice(1);if(!TABS.some(function(t){return t[0]===k}))k="radar";
+ document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===k)});
+ tabs.querySelectorAll("button").forEach(function(b){var on=b.dataset.k===k;b.classList.toggle("on",on);if(on){ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"}});
+ var v=document.getElementById(k);if(v._show)v._show();window.scrollTo({top:0,behavior:"smooth"});
+}
+hero("radar","Incoming",D.radar);hero("queue","Up Next in the Pile",D.queue);cleared();holdv();
+window.addEventListener("hashchange",route);window.addEventListener("resize",route);route();
+</script>
+</body>
+</html>
