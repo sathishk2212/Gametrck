@@ -6,9 +6,9 @@
 <meta name="claude:search" content="A dark, animated personal game tracker with tabs for Radar (upcoming), Queue (backlog), Completed and On Hold. Radar and Queue show an auto-rotating hero banner with a looping row of square cards; Completed has a looping 3D Platinumed Games carousel plus square cover cards with PlayStation, Steam, Xbox and PC badges.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:dark;--bg:#0a0e16;--tx:#eef2fa;--mu:#8b97ad;--ac:#7c4dff;--ln:rgba(255,255,255,.08);--ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(20px,5vw,64px);
+:root{color-scheme:dark;--bg:#0a0e16;--tx:#eef2fa;--mu:#8b97ad;--ac:#7c4dff;--ln:rgba(255,255,255,.08);--ease:cubic-bezier(.2,.8,.2,1);--pad:clamp(20px,5vw,64px);--ps:170px;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-x:hidden;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
 nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;justify-content:center;padding:18px 12px}
@@ -23,16 +23,16 @@ nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;di
 .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity .9s var(--ease),transform 1.6s var(--ease)}
 .bg.on{opacity:1;transform:scale(1)}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,22,.92) 5%,rgba(10,14,22,.2) 70%),linear-gradient(0deg,var(--bg) 2%,transparent 45%)}
-.hc{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 170px + 36px);max-width:620px}
+.hc{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + var(--ps) + 36px);max-width:620px}
 .hc>*{animation:up .8s var(--ease) both}.hc>*:nth-child(2){animation-delay:.1s}
 .hc h1{font-size:clamp(34px,6vw,64px);line-height:1;text-transform:uppercase;letter-spacing:-.5px}
 .meta{margin-top:16px;color:var(--mu);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .badge{background:rgba(124,77,255,.2);color:#c5b3ff;border:1px solid rgba(124,77,255,.5);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700}
-.wrap{padding:0 clamp(20px,5vw,64px) 60px}
+.wrap{padding:0 clamp(20px,5vw,64px) 60px;overflow-x:clip}
 .sh{font-size:20px;font-weight:700;margin:6px 0 16px}
 .shelf{display:flex;gap:16px;overflow-x:auto;padding:12px var(--pad);scrollbar-width:none;position:absolute;left:0;right:0;bottom:calc(var(--pad) - 12px);z-index:3}
 .shelf::-webkit-scrollbar{display:none}
-.poster{flex:0 0 170px;aspect-ratio:1;border-radius:20px;position:relative;cursor:pointer;overflow:hidden;border:2px solid transparent;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s;animation:up .7s var(--ease) both}
+.poster{flex:0 0 var(--ps);aspect-ratio:1;border-radius:20px;position:relative;cursor:pointer;overflow:hidden;border:2px solid transparent;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s;animation:up .7s var(--ease) both}
 .poster:hover,.poster.on{transform:translateY(-8px) scale(1.05);border-color:var(--ac);box-shadow:0 18px 40px rgba(124,77,255,.35)}
 .poster img{width:100%;height:100%;object-fit:cover;display:block}
 .yr{position:absolute;z-index:3;left:12px;bottom:12px;padding:5px 11px;border-radius:99px;background:rgba(10,14,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);font:700 11px "Segoe UI",system-ui,sans-serif;color:#fff;letter-spacing:.3px;line-height:1}
@@ -59,6 +59,38 @@ nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;di
 .sel{background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--tx);font:600 13px "Segoe UI",system-ui,sans-serif;padding:9px 14px;border-radius:12px;cursor:pointer;outline:none;transition:border-color .3s}
 .sel:hover,.sel:focus{border-color:var(--ac)}
 .empty{display:none;color:var(--mu);text-align:center;padding:60px 0}
+@media(max-width:640px){
+:root{--ps:112px;--pad:16px}
+nav{padding:12px 8px}
+.tabs button{padding:8px 13px;font-size:12.5px}
+.top{height:84px}
+.hc h1{font-size:clamp(28px,9vw,40px)}
+.meta{font-size:13px;margin-top:12px}
+.shelf{gap:10px}
+.poster{border-radius:16px}
+.poster:hover,.poster.on{transform:translateY(-4px) scale(1.04)}
+.wrap{padding:0 var(--pad) 40px}
+.sh{font-size:18px;margin:4px 0 12px}
+.cf{height:250px;margin:26px 0 22px}
+.cfi{height:230px;border-radius:18px;width:78vw}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sq{border-radius:14px}
+.sq:hover{transform:none}
+.plat{width:26px;height:26px;top:7px;right:7px}
+.plat svg{width:14px;height:14px}
+.cfi .plat{width:32px;height:32px;top:10px;right:10px}
+.cfi .plat svg{width:17px;height:17px}
+.yr{left:7px;bottom:7px;padding:4px 8px;font-size:10px}
+.cfi .yr{left:12px;bottom:12px;font-size:11px}
+.hrs{width:32px;height:32px;top:7px;right:7px}
+.hrs b{font-size:11px}.hrs i{font-size:7px;margin-top:1px}
+.bar{gap:10px;margin-bottom:16px}
+.chips{gap:6px}
+.chip{padding:7px 11px;font-size:12px}
+.chip svg{width:13px;height:13px}
+.right{width:100%;justify-content:space-between}
+.sel{flex:1;min-width:0;font-size:12.5px}
+}
 </style>
 </head>
 <body>
