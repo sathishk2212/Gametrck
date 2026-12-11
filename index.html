@@ -103,6 +103,12 @@ nav{padding:12px 8px}
 .right{width:100%;justify-content:space-between}
 .sel{flex:1;min-width:0;font-size:12.5px}
 }
+@media(hover:none),(max-width:640px){
+.yr,.hrs,.rt,.tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
+.yr,.hrs,.rt{background:rgba(10,14,22,.86)}
+.tabs{background:rgba(15,20,32,.96)}
+.th,.plat{box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -274,20 +280,21 @@ function hero(id,title,items){
 }
 
 var PL=[["ps","PlayStation"],["steam","Steam"],["xbox","Xbox"],["pc","PC"]];
-var SORTS=[["d-","Release date: newest first"],["d+","Release date: oldest first"],["h+","Time to finish: shortest first"],["h-","Time to finish: longest first"],["a","Title: A to Z"]];
+var SORTS=[["d-","Release date: newest first"],["d+","Release date: oldest first"],["h+","Time to finish: shortest first"],["h-","Time to finish: longest first"],["r-","Rating: highest first"],["r+","Rating: lowest first"],["a","Title: A to Z"]];
 function squ(g,i,pl){var y=g.d?'<div class="yr">'+g.d.slice(0,4)+'</div>':"",h=(!pl&&g.h)?'<div class="hrs"><b>'+g.h+'</b><i>hrs</i></div>':"";return '<div class="sq" title="'+esc(g.t)+'" style="'+esc(sty(g,i))+';animation-delay:'+Math.min(i*40,1200)+'ms">'+(pl?plat(g.p):"")+h+y+marks(g)+'</div>'}
 function cmp(s){return function(a,b){var r=0;
  if(s==="d-")r=(b.d||"").localeCompare(a.d||"");else if(s==="d+")r=(a.d||"").localeCompare(b.d||"");
  else if(s==="h+"||s==="h-"){if(!a.h&&!b.h)r=0;else if(!a.h)return 1;else if(!b.h)return -1;else r=s==="h+"?a.h-b.h:b.h-a.h}
+ else if(s==="r+"||s==="r-"){if(!a.r&&!b.r)r=0;else if(!a.r)return 1;else if(!b.r)return -1;else r=s==="r+"?a.r-b.r:b.r-a.r}
  return r||a.t.localeCompare(b.t)}}
 function browse(box,items,filters){
- var st={pl:{},pt:false,sort:"d-"};
- var chips=filters?'<div class="chips">'+PL.map(function(p){return '<button class="chip" data-k="'+p[0]+'"><svg viewBox="0 0 24 24"><path d="'+P[p[0]]+'"/></svg>'+p[1]+'</button>'}).join("")+'<button class="chip" data-k="pt">★ Platinum</button></div>':'<div></div>';
+ var st={pl:{},pt:false,rec:false,sort:"d-"};
+ var chips=filters?'<div class="chips">'+PL.map(function(p){return '<button class="chip" data-k="'+p[0]+'"><svg viewBox="0 0 24 24"><path d="'+P[p[0]]+'"/></svg>'+p[1]+'</button>'}).join("")+'<button class="chip" data-k="pt">★ Platinum</button><button class="chip" data-k="rec"><svg viewBox="0 0 24 24"><path d="'+TH+'"/></svg>Recommends</button></div>':'<div></div>';
  box.innerHTML='<div class="bar">'+chips+'<div class="right"><span class="cnt"></span><select class="sel">'+SORTS.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'</option>'}).join("")+'</select></div></div><div class="grid"></div><div class="empty">No games match these filters.</div>';
  var grid=box.querySelector(".grid"),cnt=box.querySelector(".cnt"),emp=box.querySelector(".empty");
  grid.innerHTML=items.map(function(g,i){return squ(g,i,filters)}).join("");
  var cards=[].slice.call(grid.children);
- function ok(g){var any=Object.keys(st.pl).length;return (!any||st.pl[g.p])&&(!st.pt||g.pt)}
+ function ok(g){var any=Object.keys(st.pl).length;return (!any||st.pl[g.p])&&(!st.pt||g.pt)&&(!st.rec||g.v==="u")}
  function apply(anim){
   var before=new Map();
   if(anim)cards.forEach(function(c){if(c.style.display!=="none")before.set(c,c.getBoundingClientRect())});
@@ -303,7 +310,7 @@ function browse(box,items,filters){
  }
  box.querySelector("select").onchange=function(e){st.sort=e.target.value;apply(true)};
  box.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){var k=b.dataset.k;
-  if(k==="pt")st.pt=!st.pt;else if(st.pl[k])delete st.pl[k];else st.pl[k]=1;b.classList.toggle("on");apply(true)}});
+  if(k==="pt")st.pt=!st.pt;else if(k==="rec")st.rec=!st.rec;else if(st.pl[k])delete st.pl[k];else st.pl[k]=1;b.classList.toggle("on");apply(true)}});
  apply(false);setTimeout(function(){cards.forEach(function(c){c.style.animationDelay=""})},2500);
 }
 
@@ -329,14 +336,17 @@ function cleared(){
  cf.addEventListener("pointerdown",function(e){sx=e.clientX;hold=true});
  window.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(a+(dx<0?1:-1))});
  document.addEventListener("keydown",function(e){if(!el.classList.contains("on"))return;if(e.key==="ArrowRight")go(a+1);if(e.key==="ArrowLeft")go(a-1)});
- setInterval(function(){if(el.classList.contains("on")&&!hold)go(a+1)},3200);
+ var seen=true;
+ if(window.IntersectionObserver)new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting}).observe(cf);
+ setInterval(function(){if(el.classList.contains("on")&&seen&&!hold&&!document.hidden)go(a+1)},3200);
  browse(el.querySelector(".box"),D.all,true);
- window.addEventListener("resize",lay);el._show=lay;lay();
+ var cw=window.innerWidth;window.addEventListener("resize",function(){if(window.innerWidth!==cw){cw=window.innerWidth;lay()}});el._show=lay;lay();
 }
 function holdv(){var el=document.getElementById("hold");el.innerHTML='<div class="top"></div><div class="wrap"><div class="sh">On Hold</div><div class="box"></div></div>';browse(el.querySelector(".box"),D.hold,false)}
 
 var tabs=document.getElementById("tabs"),ind=document.getElementById("ind");
 TABS.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){location.hash=t[0]};tabs.appendChild(b)});
+function mark(){var b=tabs.querySelector("button.on");if(b){ind.style.left=b.offsetLeft+"px";ind.style.width=b.offsetWidth+"px"}}
 function route(){
  var k=location.hash.slice(1);if(!TABS.some(function(t){return t[0]===k}))k="radar";
  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===k)});
@@ -344,7 +354,8 @@ function route(){
  var v=document.getElementById(k);if(v._show)v._show();window.scrollTo({top:0,behavior:"smooth"});
 }
 hero("radar","Incoming",D.radar);hero("queue","Up Next in the Pile",D.queue);cleared();holdv();
-window.addEventListener("hashchange",route);window.addEventListener("resize",route);route();
+window.addEventListener("hashchange",route);var vw=window.innerWidth;
+window.addEventListener("resize",function(){if(window.innerWidth===vw)return;vw=window.innerWidth;mark()});route();
 </script>
 </body>
 </html>
